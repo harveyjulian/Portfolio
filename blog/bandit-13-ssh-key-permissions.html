@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Private Key Was Too Public | Harvey Ermitanio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="progress"></div>
+<a class="dot" href="index.html" aria-label="Home"></a>
+<main class="mini">
+  <p class="back"><a href="index.html">← Blog</a></p>
+  <article>
+    <p class="meta">Dec 5, 2026 · Bandit 13 → 14</p>
+    <h1>My Private Key Was Too Public</h1>
+    <div class="prose">
+<p>This level doesn't give you the next password. The password lives in <code>/etc/bandit_pass/bandit14</code> and only <code>bandit14</code> can read it. What you do get is a private SSH key that logs you in as that user.</p>
+<h2>Finding the key</h2>
+<p>An <code>ls</code> in the home directory showed two files, <code>HINT</code> and <code>sshkey.private</code>. The goal hinted at looking at how I'd been logging in to earlier levels, so I read <code>man ssh</code> and found <code>-i</code>, which tells SSH which private key to use. I copied the key to my own machine and tried it:</p>
+<pre><code>$ ssh bandit14@bandit.labs.overthewire.org -p 2220 -i sshkey.private</code></pre>
+<h2>SSH said no</h2>
+<pre><code>@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0644 for 'sshkey.private' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.</code></pre>
+<p>The file was readable by every user on my machine, and SSH refuses to use a private key that other people could read. I had to make it readable by me only:</p>
+<pre><code>$ chmod 600 sshkey.private</code></pre>
+<p><code>600</code> means the owner can read and write the file and nobody else can do anything with it. After that, the same <code>ssh</code> command logged me straight in as <code>bandit14</code>.</p>
+<p class="note">Side note: in my own terminal I call <code>/usr/bin/ssh</code> directly, because I use kitty.</p>
+<h2>What I took away</h2>
+<ul>
+<li>Private keys have to actually be private. SSH checks the file permissions and ignores keys that are too open.</li>
+<li><code>chmod 600</code> is the fix: read and write for the owner, nothing for anyone else.</li>
+<li>Error messages are worth reading slowly. This one told me exactly what was wrong.</li>
+</ul>
+</div>
+  </article>
+</main>
+<script src="../assets/blog.js"></script>
+</body>
+</html>

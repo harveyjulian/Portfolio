@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peeling Eight Layers Off One File | Harvey Ermitanio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="progress"></div>
+<a class="dot" href="index.html" aria-label="Home"></a>
+<main class="mini">
+  <p class="back"><a href="index.html">← Blog</a></p>
+  <article>
+    <p class="meta">Dec 3, 2026 · Bandit 12 → 13</p>
+    <h1>Peeling Eight Layers Off One File</h1>
+    <div class="prose">
+<p>The password is in <code>data.txt</code>, which is a hexdump of a file that has been compressed over and over. The goal suggests working in a temporary directory, which you need anyway because the home directory is read-only.</p>
+<pre><code>$ cd "$(mktemp -d)"
+$ cp ~/data.txt .</code></pre>
+<h2>Turning the hexdump back into a file</h2>
+<p>The hexdump mentioned a file name, <code>data2.bin</code>, so I reversed it into that:</p>
+<pre><code>$ xxd -r data.txt &gt; data2.bin</code></pre>
+<h2>Peeling the layers</h2>
+<p>From there it was the same loop every time: run <code>file</code> to see what the data is, then use the matching tool to unpack it. Here's every layer in order:</p>
+<pre><code>layer  file says   what I ran
+1      gzip        mv data2.bin data3.gz &amp;&amp; gzip -d data3.gz
+2      bzip2       mv data3 data3.bz2 &amp;&amp; bzip2 -d data3.bz2
+3      gzip        mv data3 data3.gz &amp;&amp; gzip -d data3.gz
+4      tar         mv data3 data3.tar &amp;&amp; tar -xf data3.tar
+5      tar         tar -xf data5.bin
+6      bzip2       bzip2 -d data6.bin
+7      tar         tar -xf data6.bin.out
+8      gzip        mv data8.bin data8.gz &amp;&amp; gzip -d data8.gz</code></pre>
+<p>After the eighth layer, <code>file data8</code> finally said ASCII text, and <code>cat data8</code> showed the password.</p>
+<h2>Things that tripped me up</h2>
+<ul>
+<li><code>gzip -d</code> refuses files that don't end in <code>.gz</code>, which is why I kept renaming things.</li>
+<li><code>tar -d</code> doesn't decompress anything. It compares an archive against files on disk. Extracting is <code>-x</code>, and tar also needs <code>-f</code> to know which archive to read.</li>
+<li>When <code>bzip2</code> can't guess the original name, it saves the result as <code>name.out</code>.</li>
+</ul>
+<h2>The faster way</h2>
+<p>All the renaming was the slow part. <code>zcat</code>, <code>bzcat</code> and <code>tar -xOf -</code> read from standard input and write to standard output, so you can chain the layers in one pipe and check each step with <code>file -</code>:</p>
+<pre><code>$ xxd -r data.txt | zcat | bzcat | zcat | file -</code></pre>
+<p>Or let a loop do it until it hits text:</p>
+<pre><code>cd "$(mktemp -d)"
+xxd -r ~/data.txt &gt; layer
+
+while true; do
+  type=$(file -b layer)
+  case "$type" in
+    gzip*)   zcat layer &gt; next ;;
+    bzip2*)  bzcat layer &gt; next ;;
+    *tar*)   tar -xOf layer &gt; next ;;
+    *ASCII*) cat layer; break ;;
+    *)       echo "Unknown type: $type"; break ;;
+  esac
+  mv next layer
+done</code></pre>
+<p><code>file -b</code> prints only the type, <code>case</code> picks the matching tool, and <code>mv next layer</code> feeds the result into the next round. It works here because every tar archive in this level holds exactly one file.</p>
+<p>Afterwards I deleted the temporary directory with <code>rm -rf</code>.</p>
+</div>
+  </article>
+</main>
+<script src="../assets/blog.js"></script>
+</body>
+</html>

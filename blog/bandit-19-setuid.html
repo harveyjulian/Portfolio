@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrowing Someone Else's Permissions with setuid | Harvey Ermitanio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="progress"></div>
+<a class="dot" href="index.html" aria-label="Home"></a>
+<main class="mini">
+  <p class="back"><a href="index.html">← Blog</a></p>
+  <article>
+    <p class="meta">Dec 8, 2026 · Bandit 19 → 20</p>
+    <h1>Borrowing Someone Else's Permissions with setuid</h1>
+    <div class="prose">
+<p>Level 19 gives you one binary, <code>bandit20-do</code>, and not much else. The goal says the next password is in the usual place, <code>/etc/bandit_pass</code>, but that you can only read it after using the binary.</p>
+<h2>Looking at the binary</h2>
+<p>It was the only file in the home directory. <code>file bandit20-do</code> confirmed it was a compiled program, so I ran it with no arguments to see what it wanted. It asked for a command to run, with <code>whoami</code> as the example:</p>
+<pre><code>$ ./bandit20-do whoami
+bandit20</code></pre>
+<p>That one line is the whole level. I was logged in as <code>bandit19</code>, but the command ran as <code>bandit20</code>.</p>
+<h2>Why that happens</h2>
+<p>The binary has the setuid bit set. A setuid program runs with the permissions of the user who owns the file, not the user who starts it. This one is owned by <code>bandit20</code>, so anything I run through it runs as <code>bandit20</code>. In <code>ls -l</code> the bit shows up as an <code>s</code> where the owner's <code>x</code> would normally be.</p>
+<h2>Reading the password</h2>
+<pre><code>$ ./bandit20-do cat /etc/bandit_pass/bandit20</code></pre>
+<p>That printed the password for level 20.</p>
+<h2>What I took away</h2>
+<ul>
+<li>A setuid binary runs as its owner. If it also lets you pick the command, you have effectively become that user.</li>
+<li>That's why setuid binaries are worth checking when you land on a Linux box. <code>find / -perm -4000 2&gt;/dev/null</code> lists them.</li>
+</ul>
+</div>
+  </article>
+</main>
+<script src="../assets/blog.js"></script>
+</body>
+</html>

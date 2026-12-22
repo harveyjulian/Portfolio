@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searching the Whole Server with find | Harvey Ermitanio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="progress"></div>
+<a class="dot" href="index.html" aria-label="Home"></a>
+<main class="mini">
+  <p class="back"><a href="index.html">← Blog</a></p>
+  <article>
+    <p class="meta">Dec 2, 2026 · Bandit 6 → 7</p>
+    <h1>Searching the Whole Server with find</h1>
+    <div class="prose">
+<p>The password for level 7 is stored somewhere on the server, in a file that is:</p>
+<ul>
+<li>owned by user <code>bandit7</code></li>
+<li>owned by group <code>bandit6</code></li>
+<li>33 bytes in size</li>
+</ul>
+<h2>Nothing at home</h2>
+<p>This level is different from the earlier ones: <code>ls</code> and even <code>ls -la</code> show nothing in the home directory. "Somewhere on the server" really means anywhere.</p>
+<p>My first try was <code>find -user bandit7 -group bandit6</code>, and it found nothing. After some tweaking and searching I realized why: <code>find</code> only searches downward from the directory you start in, and I was starting in my home directory. A file higher up in the tree was never going to show up.</p>
+<h2>Starting from the top</h2>
+<p>Running it from <code>/</code> worked, but the real result was buried under a wall of errors from every directory I wasn't allowed into:</p>
+<pre><code>find: '/etc/ssl/private': Permission denied
+find: '/home/ubuntu': Permission denied
+find: '/proc/1/fd': Permission denied
+...</code></pre>
+<p>Sending errors to <code>/dev/null</code>, a trick I picked up back in my CCPROG classes, cleaned that up. Adding <code>-size 33c</code> matches the third property too, so the whole search fits in one command:</p>
+<pre><code>$ find / -user bandit7 -group bandit6 -size 33c 2&gt;/dev/null
+/var/lib/dpkg/info/bandit7.password</code></pre>
+<p>Reading that file gave me the password.</p>
+<h2>What I took away</h2>
+<ul>
+<li><code>find</code> searches from where you point it. If the file might be anywhere, start at <code>/</code>.</li>
+<li><code>2&gt;/dev/null</code> throws away error messages so the real results are easy to see.</li>
+<li><code>-user</code>, <code>-group</code> and <code>-size</code> together narrow a whole filesystem down to one file. Searching by owner like this is also a useful habit when looking for privilege escalation paths.</li>
+</ul>
+</div>
+  </article>
+</main>
+<script src="../assets/blog.js"></script>
+</body>
+</html>

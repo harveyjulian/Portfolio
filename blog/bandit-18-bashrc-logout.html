@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting In When .bashrc Logs You Out | Harvey Ermitanio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="progress"></div>
+<a class="dot" href="index.html" aria-label="Home"></a>
+<main class="mini">
+  <p class="back"><a href="index.html">← Blog</a></p>
+  <article>
+    <p class="meta">Dec 5, 2026 · Bandit 18 → 19</p>
+    <h1>Getting In When .bashrc Logs You Out</h1>
+    <div class="prose">
+<p>The password for level 19 sits in a file called <code>readme</code> in the home directory. The catch: someone edited <code>.bashrc</code> so that every SSH login ends the moment it starts.</p>
+<h2>Where I got stuck</h2>
+<p>This one took me a while. I was sure the answer was some <code>ssh</code> flag I hadn't seen yet, so I went through the man page looking for one that skips <code>.bashrc</code>. I didn't find it.</p>
+<h2>What worked</h2>
+<p>It turns out <code>ssh</code> doesn't have to open a shell for you at all. You can put a command at the end, and it runs that command on the server and prints the result:</p>
+<pre><code>ssh &lt;user&gt;@&lt;host&gt; -p &lt;port&gt; "&lt;command&gt;"</code></pre>
+<p>The file is in the home directory, so I just printed everything there:</p>
+<pre><code>$ ssh -t bandit18@bandit.labs.overthewire.org -p 2220 "cat ./*"</code></pre>
+<p>The password came straight back, no shell needed.</p>
+<h2>What I took away</h2>
+<ul>
+<li>You don't have to wait for an interactive session. <code>ssh</code> can run a single command and return its output.</li>
+<li>When the obvious path is blocked, ask whether you need that path at all. I never needed a shell, only the contents of one file.</li>
+</ul>
+</div>
+  </article>
+</main>
+<script src="../assets/blog.js"></script>
+</body>
+</html>
