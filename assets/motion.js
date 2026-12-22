@@ -22,6 +22,11 @@
             wi.textContent = part; w.append(wi); frag.append(w);
           });
           n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.classList.contains("nosplit")) {
+          const w = document.createElement("span"); w.className = "w";
+          const wi = document.createElement("span"); wi.className = "wi";
+          wi.style.setProperty("--d", (i++ * 0.06).toFixed(2));
+          n.replaceWith(w); wi.append(n); w.append(wi);
         } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
       });
     };
@@ -193,7 +198,7 @@
   const top = document.querySelector(".top");
   const par = document.querySelector(".parallax");
   const banner = document.querySelector(".hero-banner");
-  const frames = [...document.querySelectorAll(".reveal-card .frame img")];
+  const frames = [...document.querySelectorAll(".reveal-card:not(.project) .frame img")];  // projects stay unzoomed so screenshots show in full
   let lastY = scrollY;
 
   function frame() {
@@ -245,3 +250,126 @@
   }
   requestAnimationFrame(frame);
 })();
+
+/* leadership photos: color fills in from the center when the photo reaches the middle of the screen */
+(() => {
+  const shots = document.querySelectorAll(".tint");
+  if (!shots.length) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    shots.forEach((s) => s.classList.add("on"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle("on", e.isIntersecting));
+  }, { rootMargin: "-30% 0px -30% 0px" });
+  shots.forEach((s) => io.observe(s));
+})();
+
+/* hero banner: dots swell under the cursor and the orange target tracks it */
+(() => {
+  const svg = document.querySelector(".hero-banner svg");
+  if (!svg || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const dots = [...svg.querySelectorAll(".row circle")].map((c) => ({
+    el: c, x: +c.getAttribute("cx"), y: +c.getAttribute("cy"), r: +c.getAttribute("r"),
+    fill: c.getAttribute("fill"), op: c.getAttribute("opacity"), on: false,
+  }));
+  const aim = svg.querySelector(".aim");
+  const home = { x: +aim.dataset.x, y: +aim.dataset.y };
+  const RADIUS = 170, GROW = 7;
+  const pt = svg.createSVGPoint();
+  let target = { ...home }, lens = { ...home }, strength = 0, want = 0, ret = { x: 0, y: 0 }, raf = 0;
+
+  const toSvg = (e) => {
+    pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: p.y };
+  };
+  svg.addEventListener("pointermove", (e) => { target = toSvg(e); want = 1; kick(); });
+  svg.addEventListener("pointerleave", () => { want = 0; target = { ...home }; kick(); });
+
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  function tick() {
+    raf = 0;
+    lens.x += (target.x - lens.x) * 0.2; lens.y += (target.y - lens.y) * 0.2;
+    strength += (want - strength) * 0.12;
+    // the reticle drifts after the cursor a little more slowly than the lens
+    ret.x += ((want ? target.x - home.x : 0) - ret.x) * 0.08;
+    ret.y += ((want ? target.y - home.y : 0) - ret.y) * 0.08;
+    aim.style.transform = `translate(${ret.x.toFixed(1)}px, ${ret.y.toFixed(1)}px)`;
+
+    for (const d of dots) {
+      const dist = Math.hypot(d.x - lens.x, d.y - lens.y);
+      if (dist < RADIUS && strength > 0.01) {
+        const k = (1 - dist / RADIUS) ** 2 * strength;
+        d.el.setAttribute("r", (d.r + GROW * k).toFixed(2));
+        if (k > 0.15) { d.el.setAttribute("fill", "#f2f2f2"); d.el.setAttribute("opacity", "1"); }
+        else { d.el.setAttribute("fill", d.fill); d.el.setAttribute("opacity", d.op); }
+        d.on = true;
+      } else if (d.on) {
+        d.el.setAttribute("r", d.r); d.el.setAttribute("fill", d.fill); d.el.setAttribute("opacity", d.op);
+        d.on = false;
+      }
+    }
+    const moving = Math.abs(target.x - lens.x) + Math.abs(target.y - lens.y) > 0.5 ||
+      Math.abs(want - strength) > 0.01 || Math.hypot(ret.x - (want ? target.x - home.x : 0), ret.y - (want ? target.y - home.y : 0)) > 0.5;
+    if (moving) kick();
+  }
+})();
+
+/* headline joke: the swear word gets struck through after people have read it */
+(() => {
+  const cuss = document.querySelector(".cuss");
+  if (!cuss) return;
+  const html = document.documentElement;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { cuss.classList.add("struck", "still"); return; }
+  const go = () => setTimeout(() => cuss.classList.add("struck"), 2100);
+  if (html.classList.contains("ready")) go();
+  else new MutationObserver((_, mo) => {
+    if (html.classList.contains("ready")) { mo.disconnect(); go(); }
+  }).observe(html, { attributes: true, attributeFilter: ["class"] });
+})();
+
+/* headline joke: "Breaking" cracks in two once the headline is in */
+(() => {
+  const brk = document.querySelector(".brk");
+  if (!brk) return;
+  const html = document.documentElement;
+  const crack = () => {
+    const mask = brk.closest(".w");
+    if (mask) mask.style.overflow = "visible";   // let the pieces move past the reveal mask
+    brk.classList.add("broken");
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { brk.classList.add("still"); crack(); return; }
+  const go = () => setTimeout(crack, 1450);
+  if (html.classList.contains("ready")) go();
+  else new MutationObserver((_, mo) => {
+    if (html.classList.contains("ready")) { mo.disconnect(); go(); }
+  }).observe(html, { attributes: true, attributeFilter: ["class"] });
+})();
+
+/* headline: a glint of light sweeps across "kept secure." like polished metal */
+(() => {
+  const metal = document.querySelector(".metal");
+  if (!metal || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const html = document.documentElement;
+  let visible = true;
+  const glint = () => {
+    if (metal.classList.contains("glint")) return;
+    metal.classList.add("glint");
+  };
+  metal.addEventListener("animationend", (e) => { if (e.animationName === "glint") metal.classList.remove("glint"); });
+  metal.addEventListener("pointerenter", glint);
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(metal);
+  const start = () => {
+    glint();
+    setInterval(() => { if (visible && !document.hidden) glint(); }, 6000);
+  };
+  const go = () => setTimeout(start, 3100);       // right after the strikethrough lands
+  if (html.classList.contains("ready")) go();
+  else new MutationObserver((_, mo) => {
+    if (html.classList.contains("ready")) { mo.disconnect(); go(); }
+  }).observe(html, { attributes: true, attributeFilter: ["class"] });
+})();
+

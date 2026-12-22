@@ -4,20 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scanning a Thousand Ports for the One That Speaks SSL | Harvey Ermitanio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/blog.css">
-<script>document.documentElement.classList.add("js")</script>
+<meta name="description" content="Harvey Ermitanio, a Computer Science student at DLSU majoring in Network and Information Security. CTF writeups, labs and projects.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+<script src="../assets/boot.js"></script>
 </head>
 <body>
+<div class="preloader" aria-hidden="true"><div class="pl-name">Harvey Ermitanio</div><div class="pl-count">0</div></div>
 <div class="progress"></div>
-<a class="dot" href="index.html" aria-label="Home"></a>
-<main class="mini">
-  <p class="back"><a href="index.html">← Blog</a></p>
-  <article>
-    <p class="meta">Dec 5, 2026 · Bandit 16 → 17</p>
-    <h1>Scanning a Thousand Ports for the One That Speaks SSL</h1>
-    <div class="prose">
+<header class="top">
+  <a class="logo" href="../index.html">harveyermitanio<sup>°</sup></a>
+  <nav class="links" aria-label="Main"><a href="../index.html" class="">Home</a><a href="../blog/index.html" class="on" aria-current="page">Blog</a><a href="../projects.html" class="">Projects</a><a href="../certifications.html" class="">Certifications</a><a href="../ctf.html" class="">CTFs</a><a href="../leadership.html" class="">Leadership</a><a href="../index.html#contact" class="">Contact</a></nav>
+</header>
+<main>
+<article class="post">
+  <p class="tag reveal"><a href="index.html">← Blog</a><span>Dec 5, 2026 · Bandit 16 → 17</span></p>
+  <h1 class="split" data-load>Scanning a Thousand Ports for the One That Speaks SSL</h1>
+  <div class="post-art reveal"><img src="../assets/art-3.svg" alt=""></div>
+  <div class="prose">
 <p>For this level you submit the current password to a port on localhost somewhere between 31000 and 32000. Several ports are listening, some speak SSL and some don't, and only one of them gives you the credentials for the next level. The rest just echo back whatever you send.</p>
 <h2>First scan: nothing</h2>
 <p>I started with a plain <code>nmap localhost</code> and got nothing in that range. After some reading I found out why: by default nmap only scans the 1,000 most common ports, and nothing between 31000 and 32000 is on that list. The <code>-p</code> flag lets you choose the range yourself:</p>
@@ -49,8 +56,24 @@ $ ncat --ssl localhost 31790</code></pre>
 <li>Read the scan output carefully before you start trying things. The answer was already in it.</li>
 </ul>
 </div>
-  </article>
+</article>
 </main>
-<script src="../assets/blog.js"></script>
+<footer class="foot" id="contact">
+  <div class="cta">
+    <div class="mark">H.E.</div>
+    <div>
+      <h2 class="split">Let's break something together</h2>
+      <p>Looking for an intern, a CTF teammate, or someone to poke at your lab setup? I'm always happy to talk security, cloud and networks.</p>
+      <a class="arrow" data-magnetic href="mailto:harveyermitanio@gmail.com">Hit me up <span>→</span></a>
+    </div>
+  </div>
+  <div class="cols">
+    <p class="small">© 2026 Harvey Ermitanio. All rights reserved.</p>
+    <div class="col"><h4>Site</h4><a href="../index.html">Home</a><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="../certifications.html">Certifications</a><a href="../ctf.html">CTFs</a><a href="../leadership.html">Leadership</a><a href="mailto:harveyermitanio@gmail.com">Contact</a></div>
+    <div class="col"><h4>Elsewhere</h4><a href="https://github.com/harveyjulian" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/harveyermitanio/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/Ermitanio.Harvey" target="_blank" rel="noopener">Facebook</a><a href="mailto:harveyermitanio@gmail.com">Email</a></div>
+  </div>
+  <div class="giant" aria-hidden="true"><span><i style='--i:0'>E</i></span><span><i style='--i:1'>R</i></span><span><i style='--i:2'>M</i></span><span><i style='--i:3'>I</i></span><span><i style='--i:4'>T</i></span><span><i style='--i:5'>A</i></span><span><i style='--i:6'>N</i></span><span><i style='--i:7'>I</i></span><span><i style='--i:8'>O</i></span></div>
+</footer>
+<script src="../assets/motion.js"></script>
 </body>
 </html>

@@ -4,32 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog | Harvey Ermitanio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/blog.css">
-<script>document.documentElement.classList.add("js")</script>
+<meta name="description" content="Harvey Ermitanio, a Computer Science student at DLSU majoring in Network and Information Security. CTF writeups, labs and projects.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/motion.css">
+<script src="../assets/boot.js"></script>
 </head>
 <body>
+<div class="preloader" aria-hidden="true"><div class="pl-name">Harvey Ermitanio</div><div class="pl-count">0</div></div>
 <div class="progress"></div>
-<a class="dot" href="../index.html" aria-label="Home"></a>
-<main class="mini">
-  <header class="me">
-    <p>Harvey Ermitanio</p>
-    <p class="sub">Security Student</p>
-  </header>
-  <p class="about">Breaking things in labs and CTFs to learn how they're kept secure. Writing about networks, web, cloud and Linux, one writeup at a time.</p>
-<section class="year">
-  <h2>2026</h2>
-  <ul>
-    <li><time>Dec 8</time><a href="bandit-19-setuid.html">Borrowing Someone Else's Permissions with setuid</a></li>
-    <li><time>Dec 5</time><a href="bandit-18-bashrc-logout.html">Getting In When .bashrc Logs You Out</a></li>
-    <li><time>Dec 5</time><a href="bandit-16-nmap-ssl.html">Scanning a Thousand Ports for the One That Speaks SSL</a></li>
-    <li><time>Dec 5</time><a href="bandit-13-ssh-key-permissions.html">My Private Key Was Too Public</a></li>
-    <li><time>Dec 3</time><a href="bandit-12-compression-layers.html">Peeling Eight Layers Off One File</a></li>
-    <li><time>Dec 2</time><a href="bandit-6-find-whole-server.html">Searching the Whole Server with find</a></li>
-  </ul>
+<header class="top">
+  <a class="logo" href="../index.html">harveyermitanio<sup>°</sup></a>
+  <nav class="links" aria-label="Main"><a href="../index.html" class="">Home</a><a href="../blog/index.html" class="on" aria-current="page">Blog</a><a href="../projects.html" class="">Projects</a><a href="../certifications.html" class="">Certifications</a><a href="../ctf.html" class="">CTFs</a><a href="../leadership.html" class="">Leadership</a><a href="../index.html#contact" class="">Contact</a></nav>
+</header>
+<main>
+<section class="page-head">
+  <h1 class="cert-title split" data-load>Blog</h1>
+</section>
+<section class="grid" id="writeups">
+  <div class="works">
+    <a class="work reveal-card" href="../blog/bandit-19-setuid.html">
+      <div class="frame"><img src="../assets/art-1.svg" alt=""></div>
+      <div class="cap"><h3>Borrowing Someone Else's Permissions with setuid</h3></div>
+    </a>
+    <a class="work reveal-card" href="../blog/bandit-18-bashrc-logout.html">
+      <div class="frame"><img src="../assets/art-2.svg" alt=""></div>
+      <div class="cap"><h3>Getting In When .bashrc Logs You Out</h3></div>
+    </a>
+    <a class="work reveal-card" href="../blog/bandit-16-nmap-ssl.html">
+      <div class="frame"><img src="../assets/art-3.svg" alt=""></div>
+      <div class="cap"><h3>Scanning a Thousand Ports for the One That Speaks SSL</h3></div>
+    </a>
+    <a class="work reveal-card" href="../blog/bandit-13-ssh-key-permissions.html">
+      <div class="frame"><img src="../assets/art-4.svg" alt=""></div>
+      <div class="cap"><h3>My Private Key Was Too Public</h3></div>
+    </a>
+    <a class="work reveal-card" href="../blog/bandit-12-compression-layers.html">
+      <div class="frame"><img src="../assets/art-5.svg" alt=""></div>
+      <div class="cap"><h3>Peeling Eight Layers Off One File</h3></div>
+    </a>
+    <a class="work reveal-card" href="../blog/bandit-6-find-whole-server.html">
+      <div class="frame"><img src="../assets/art-6.svg" alt=""></div>
+      <div class="cap"><h3>Searching the Whole Server with find</h3></div>
+    </a>
+  </div>
+  <div class="back-wrap reveal"><a class="back-home" data-magnetic href="../index.html">Back to home</a></div>
 </section>
 </main>
-<script src="../assets/blog.js"></script>
+<footer class="foot" id="contact">
+  <div class="cta">
+    <div class="mark">H.E.</div>
+    <div>
+      <h2 class="split">Let's break something together</h2>
+      <p>Looking for an intern, a CTF teammate, or someone to poke at your lab setup? I'm always happy to talk security, cloud and networks.</p>
+      <a class="arrow" data-magnetic href="mailto:harveyermitanio@gmail.com">Hit me up <span>→</span></a>
+    </div>
+  </div>
+  <div class="cols">
+    <p class="small">© 2026 Harvey Ermitanio. All rights reserved.</p>
+    <div class="col"><h4>Site</h4><a href="../index.html">Home</a><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="../certifications.html">Certifications</a><a href="../ctf.html">CTFs</a><a href="../leadership.html">Leadership</a><a href="mailto:harveyermitanio@gmail.com">Contact</a></div>
+    <div class="col"><h4>Elsewhere</h4><a href="https://github.com/harveyjulian" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/harveyermitanio/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/Ermitanio.Harvey" target="_blank" rel="noopener">Facebook</a><a href="mailto:harveyermitanio@gmail.com">Email</a></div>
+  </div>
+  <div class="giant" aria-hidden="true"><span><i style='--i:0'>E</i></span><span><i style='--i:1'>R</i></span><span><i style='--i:2'>M</i></span><span><i style='--i:3'>I</i></span><span><i style='--i:4'>T</i></span><span><i style='--i:5'>A</i></span><span><i style='--i:6'>N</i></span><span><i style='--i:7'>I</i></span><span><i style='--i:8'>O</i></span></div>
+</footer>
+<script src="../assets/motion.js"></script>
 </body>
 </html>
