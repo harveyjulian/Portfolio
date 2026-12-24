@@ -1,0 +1,4 @@
+Contact: mailto:hello@harveyermitanio.com
+Expires: 2027-12-24T03:38:29.000Z
+Preferred-Languages: en
+Canonical: https://harveyermitanio.com/.well-known/security.txt
